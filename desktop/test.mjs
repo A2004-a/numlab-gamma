@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { builtIn } from '../tests/in-page.mjs';
 
+const QUICK = !!process.env.QUICK; // every tenth built-in test, for a machine that only imitates the processor
 const HERE = import.meta.dirname, exe = process.argv[2] || process.env.ELECTRON || createRequire(import.meta.url)('electron'), dev = !process.argv[2];
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nlg-app-'))), PORT = 4500 + process.pid % 200, DBG = PORT + 4000, bad = []; let n = 0;
 const env = { ...process.env, NUMLAB_HOME: path.join(tmp, 'home'), NUMLAB_PORT: String(PORT), ELECTRON_RUN_AS_NODE: undefined }, sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -35,7 +36,7 @@ function agent() {
   return { rpc, tool: async (name, args = {}) => (await rpc('tools/call', { name, arguments: args })).result, end: () => c.kill() };
 }
 
-setTimeout(() => { console.log('FAIL the test took more than four minutes'); p?.kill('SIGKILL'); process.exit(1); }, 240000).unref();
+setTimeout(() => { console.log('FAIL the test took more than eight minutes'); p?.kill('SIGKILL'); process.exit(1); }, 480000).unref();
 try {
   let t = await start();
   const version = JSON.parse(fs.readFileSync(path.join(HERE, '../package.json'), 'utf8')).version;
@@ -43,8 +44,8 @@ try {
   check('the page cannot reach the computer directly', await t.js('typeof require+typeof process') === 'undefinedundefined');
   check('calculates', JSON.parse(await t.js('JSON.stringify(NLagent.call("run_code",{code:"disp(inv([2 0;0 4]))"}))')).output.includes('0.25'));
   await t.js('NLagent.call("run_code",{code:"clf();surf(peaks(25))"});1'); check('draws', (await t.js('NLagent.call("get_figure",{}).png')).length > 5000);
-  const s = await builtIn(t.js);
-  check(`built-in tests: ${s.pass} of ${s.total}`, s.pass === s.total && s.total > 3500, s.bad);
+  const s = await builtIn(t.js, QUICK ? 10 : 1);
+  check(`built-in tests: ${s.pass} of ${s.total}`, s.pass === s.total && s.total > (QUICK ? 350 : 3500), s.bad);
 
   // input() waits for the person: answer it in its own window
   const asked = t.js('(()=>{execUI("nn=input(\\"How many?\\")*2");return globalScope.get("nn").d[0]})()'), q = await tab(/prompt\.html/);

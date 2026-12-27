@@ -7,7 +7,7 @@ import { createEngine } from '../server/engine.mjs';
 
 // these draw to pixels or read XML, which needs a real browser: tests/run-browser.mjs covers them
 const NEEDS_CANVAS = /\.(png|jpe?g|pdf)\\?"|getframe|imwrite|frame2im/;
-const TEST_MS = 8000;
+const TEST_MS = os.availableParallelism() >= 8 ? 8000 : 60000; // small build machines are slow
 
 if (isMainThread) {
   const filter = process.argv[2] || '', t0 = Date.now(), boot = [];

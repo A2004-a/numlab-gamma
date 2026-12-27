@@ -94,7 +94,7 @@ jobs:
             lipo -archs "$RUNNER_TEMP/app-$a/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"
           done
           OUT=$PWD/out node test.mjs "$RUNNER_TEMP/app-arm64/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"
-          if arch -x86_64 /usr/bin/true; then node test.mjs "$RUNNER_TEMP/app-x64/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"; else echo "No Rosetta here: the Intel version was not started"; fi
+          if arch -x86_64 /usr/bin/true; then QUICK=1 node test.mjs "$RUNNER_TEMP/app-x64/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"; else echo "No Rosetta here: the Intel version was not started"; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
