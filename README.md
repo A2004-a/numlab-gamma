@@ -1,38 +1,65 @@
+<div align="center">
+
+<img src="src/assets/icon-192.png" width="88" alt="">
+
 # NumLab Gamma
 
-A Scilab-style numerical computing app for macOS, Windows, Linux, Android and the browser. It has an editor, console, variable browser, 2D and 3D plots, a debugger and Xcos-style block diagrams, and works offline. AI agents (Claude Code, Codex, OpenCode) can control it through MCP.
+**A Scilab-style app for calculations, plots and simulations, on your computer, your phone or in the browser.**
 
-![NumLab Gamma with a script, the console and a 3D plot](docs/screenshot.png)
+[Download](#download) · [First steps](#first-steps) · [AI agents](#let-ai-agents-control-it) · [Run from source](#run-from-source) · [Compared with Scilab](docs/SCILAB-COMPARISON.md)
 
-- About 2,600 functions: linear algebra, statistics, signal processing, control systems, optimization, differential equations, polynomials, sparse matrices, dates, files and more
-- Most functions have a help page with an example that you can run
-- Scripts use the Scilab language: `.sce` and `.sci` files, `function … endfunction`, `%pi`, `//` comments
-- Plots export to PNG, SVG, PDF, EPS and EMF
-- Everything runs on your own device. There is no account and no tracking
+[![Build](https://github.com/A2004-a/numlab-gamma/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/A2004-a/numlab-gamma/actions/workflows/build.yml)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img src="docs/screenshot-light.png" alt="NumLab Gamma with a script, its results in the console, a 3D surface plot and the variable browser">
+</picture>
+
+</div>
+
+## What it does
+
+- **Calculate:** about 2,600 functions for linear algebra, statistics, signal processing, control systems, optimization, differential equations, polynomials, sparse matrices, dates and more
+- **Write scripts:** an editor with a debugger, for the Scilab language (`.sce` and `.sci` files)
+- **Plot:** 2D and 3D figures that you can turn, zoom and export to PNG, SVG, PDF, EPS and EMF
+- **Simulate:** Xcos-style block diagrams
+- **Learn:** help pages with examples that you can run
+- **Work with AI agents:** Claude Code, Codex and OpenCode can control the app through MCP
+- **Stay private:** it works offline and everything runs on your own device, with no account and no tracking
 
 NumLab Gamma is an independent project and is not connected with Scilab or its makers. [What matches Scilab and what does not](docs/SCILAB-COMPARISON.md).
 
-## Install
+## Download
 
-Download a file from [Releases](https://github.com/A2004-a/numlab-gamma/releases):
+| Your system | Download | Size |
+| --- | --- | ---: |
+| Mac with Apple chip (M1 or newer) | [**Disk image (.dmg)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-mac-arm64.dmg) | 113 MB |
+| Mac with Intel chip | [**Disk image (.dmg)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-mac-x64.dmg) | 120 MB |
+| Windows 10 and 11 | [**Installer (.exe)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-windows-setup.exe) | 108 MB |
+| Windows, without installing | [**Portable app (.exe)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-windows-portable.exe) | 99 MB |
+| Debian and Ubuntu (x64) | [**Package (.deb)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-linux.deb) | 97 MB |
+| Other Linux (x64) | [**AppImage**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-linux.AppImage) | 119 MB |
+| Android 8 or newer | [**App (.apk)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-android.apk) | 2.2 MB |
+| Any browser | [**Single page (.html)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-single-file.html) | 3.5 MB |
+| Your own web server | [**Web files (.zip)**](https://github.com/A2004-a/numlab-gamma/releases/latest/download/NumLab-Gamma-web.zip) | 1.2 MB |
 
-| System | File |
+The links always give the newest version. All files, with checksums (`SHA256SUMS.txt`), are on the [release page](https://github.com/A2004-a/numlab-gamma/releases/latest).
+
+**Which Mac do I have?** Open **Apple menu > About This Mac**. "Chip" means Apple chip, "Processor" means Intel.
+
+### The first start
+
+The Mac and Windows apps have no paid developer certificate, so the system shows a warning the first time.
+
+| System | What to do |
 | --- | --- |
-| Mac with Apple chip | `NumLab-Gamma-mac-arm64.dmg` |
-| Mac with Intel chip | `NumLab-Gamma-mac-x64.dmg` |
-| Windows 10 and 11 | `NumLab-Gamma-windows-setup.exe`, or `NumLab-Gamma-windows-portable.exe` without installing |
-| Debian, Ubuntu | `NumLab-Gamma-linux.deb` |
-| Other Linux (x64) | `NumLab-Gamma-linux.AppImage` (make it executable first) |
-| Android 8 or newer | `NumLab-Gamma-android.apk` |
-| Any browser | `NumLab-Gamma-single-file.html`: open it, no server needed |
+| Mac | Open the app and close the message. Then choose **Open Anyway** in **System Settings > Privacy & Security** |
+| Windows | Choose **More info > Run anyway** |
+| Linux AppImage | Make the file executable first: `chmod +x NumLab-Gamma-linux.AppImage` |
+| Android | Allow your browser or file app to install apps when Android asks |
+| Browser | Open the `.html` file. No server is needed |
 
-The apps are not signed with a paid developer certificate, so the system warns you once:
-
-- **macOS:** open the app, close the message, then choose **Open Anyway** in **System Settings > Privacy & Security**.
-- **Windows:** choose **More info > Run anyway**.
-- **Android:** allow your browser or file app to install apps when Android asks.
-
-There is no iPhone app. On an iPhone or iPad, host the files of `NumLab-Gamma-web.zip` on an `https` site and use **Add to Home Screen** in Safari.
+**iPhone and iPad:** there is no app. Host the files of `NumLab-Gamma-web.zip` on an `https` site and use **Add to Home Screen** in Safari.
 
 ## First steps
 
@@ -100,7 +127,7 @@ With the Android SDK and Gradle: run `npm run build`, then `gradle -p android as
 
 GitHub Actions builds and tests all packages on every push ([build.yml](.github/workflows/build.yml)). To release a version:
 
-1. Change the version in `package.json` and `desktop/package.json`, and push to `main`.
+1. Change the version in `package.json`, `desktop/package.json` and the links of `docs/RELEASE-NOTES.md`, and push to `main`.
 2. When the run is done, take the APK from the `unsigned-apk` branch, sign it with `node android/sign.mjs unsigned.apk NumLab-Gamma-android.apk` and push it to a branch named `signed-apk`. The key stays on your computer.
 3. Push a tag such as `v0.0.2`.
 
