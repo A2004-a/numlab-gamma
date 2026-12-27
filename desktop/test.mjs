@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { builtIn } from '../tests/in-page.mjs';
 
 const HERE = import.meta.dirname, exe = process.argv[2] || process.env.ELECTRON || createRequire(import.meta.url)('electron'), dev = !process.argv[2];
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nlg-app-'))), PORT = 4500 + process.pid % 200, DBG = PORT + 4000, bad = []; let n = 0;
@@ -34,6 +35,7 @@ function agent() {
   return { rpc, tool: async (name, args = {}) => (await rpc('tools/call', { name, arguments: args })).result, end: () => c.kill() };
 }
 
+setTimeout(() => { console.log('FAIL the test took more than four minutes'); p?.kill('SIGKILL'); process.exit(1); }, 240000).unref();
 try {
   let t = await start();
   const version = JSON.parse(fs.readFileSync(path.join(HERE, '../package.json'), 'utf8')).version;
@@ -41,12 +43,13 @@ try {
   check('the page cannot reach the computer directly', await t.js('typeof require+typeof process') === 'undefinedundefined');
   check('calculates', JSON.parse(await t.js('JSON.stringify(NLagent.call("run_code",{code:"disp(inv([2 0;0 4]))"}))')).output.includes('0.25'));
   await t.js('NLagent.call("run_code",{code:"clf();surf(peaks(25))"});1'); check('draws', (await t.js('NLagent.call("get_figure",{}).png')).length > 5000);
-  const s = JSON.parse(await t.js('(async()=>{const l=NLTests.slice(),bad=[];let pass=0;for(let i=0;i<l.length;i+=150){NLTests.length=0;NLTests.push(...l.slice(i,i+150));const r=nlTestRun();pass+=r.pass;bad.push(...r.list);await new Promise(q=>setTimeout(q));}NLTests.length=0;NLTests.push(...l);return JSON.stringify({pass,total:l.length,bad:bad.slice(0,20)})})()'));
-  check(`built-in tests: ${s.pass} of ${s.total}`, s.pass === s.total && s.total > 3000, s.bad);
+  const s = await builtIn(t.js);
+  check(`built-in tests: ${s.pass} of ${s.total}`, s.pass === s.total && s.total > 3500, s.bad);
 
   // input() waits for the person: answer it in its own window
   const asked = t.js('(()=>{execUI("nn=input(\\"How many?\\")*2");return globalScope.get("nn").d[0]})()'), q = await tab(/prompt\.html/);
-  check('the question is shown', (await q.js('document.getElementById("q").textContent')).includes('How many?')); await q.js('document.getElementById("v").value="21";setTimeout(()=>document.getElementById("ok").click(),30);1'); check('input() gets the answer', await asked === 42); q.close();
+  check('the question is shown', (await q.js('document.getElementById("q").textContent')).includes('How many?')); await q.js('document.getElementById("v").value="21";setTimeout(()=>document.getElementById("ok").click(),30);1'); check('input() gets the answer', await Promise.race([asked, sleep(20000)]) === 42); q.close();
+  const no = t.js('window.prompt("Again?","x")===null'), q2 = await tab(/prompt\.html/); await q2.js('setTimeout(()=>document.getElementById("no").click(),30);1'); check('Cancel gives no answer', await Promise.race([no, sleep(20000)]) === true); q2.close();
 
   const a = agent(); await a.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
   check('an agent sees the tools', (await a.rpc('tools/list', {})).result.tools.length >= 25);

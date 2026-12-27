@@ -54,6 +54,11 @@ test('Interface', async t => {
       assert.equal(bad, '', th);
     }
   });
+  await t.test('on a touch screen the file buttons are always visible and readable', async () => {
+    await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await size(1280, 720, true); const coarse = await b.ev(`matchMedia('(pointer:coarse)').matches`);
+    for (const th of ['light', 'dark']) { await b.ev(`document.documentElement.dataset.theme='${th}';1`); await wait(200); if (coarse) assert.equal(await b.ev(CHECK), '', th); }
+    await b.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await size(1280, 720); assert.ok(coarse, 'touch emulation did not start');
+  });
   await t.test('plot window, settings, command palette and lists: readable in both themes', async () => {
     await b.ev(`execUI('clf();plot(1:5);t=0:0.05:10;name="G";ok=%t;p=poly([1 2],"x");undefined_x',false,'');1`);
     for (const th of ['light', 'dark']) {

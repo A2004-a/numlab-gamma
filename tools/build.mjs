@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => path.join(ROOT, 'src', ...p);
-const read = f => fs.readFileSync(f, 'utf8');
+const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); // Git on Windows may have changed the line ends
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function vlq(n) {

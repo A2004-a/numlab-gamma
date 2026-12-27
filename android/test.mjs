@@ -1,6 +1,7 @@
 // Drives the installed debug app on a connected device or emulator: node android/test.mjs <folder for pictures>
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { builtIn } from '../tests/in-page.mjs';
 const APP = 'io.github.a2004a.numlabgamma', OUT = process.argv[2] || '.', bad = []; let n = 0;
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 5e7 }), sh = c => adb('shell', c), sleep = ms => new Promise(r => setTimeout(r, ms));
 const check = (name, ok, d) => { n++; if (!ok) bad.push(name); console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : ': ' + JSON.stringify(d === undefined ? ok : d)?.slice(0, 400))); };
@@ -31,8 +32,8 @@ try {
   check('input() shows a question', await press(/^ok$/i)); check('input() gets the answer', await q === 42);
   await js('modal("Test","text",[["OK","pri"]]);1'); sh('input keyevent 4'); await sleep(800); check('Back closes a dialog', !await js('document.querySelector("#mask").classList.contains("on")'));
 
-  const t = JSON.parse(await js(`(async()=>{const l=NLTests.slice(),bad=[];let pass=0;for(let i=0;i<l.length;i+=100){NLTests.length=0;NLTests.push(...l.slice(i,i+100));const r=nlTestRun();pass+=r.pass;bad.push(...r.list);await new Promise(q=>setTimeout(q));}NLTests.length=0;NLTests.push(...l);return JSON.stringify({pass,total:l.length,bad:bad.slice(0,20)})})()`));
-  check(`built-in tests: ${t.pass} of ${t.total}`, t.pass === t.total && t.total > 3000, t.bad); check('no page errors', await js('__e.join("|")') === '', await js('__e.join("|")'));
+  const t = await builtIn(js);
+  check(`built-in tests: ${t.pass} of ${t.total}`, t.pass === t.total && t.total > 3500, t.bad); check('no page errors', await js('__e.join("|")') === '', await js('__e.join("|")'));
 
   await js('NLagent.call("write_file",{name:"keep.sce",content:"x=1"});newDoc();ta.value="// typed last";ta.dispatchEvent(new Event("input",{bubbles:true}));1'); await sleep(3500); // tabs are stored every 2.5 s
   sh('input keyevent 3'); await sleep(2500); sh(`am force-stop ${APP}`); sh(`am start -W -n ${APP}/.MainActivity`); js = await attach();

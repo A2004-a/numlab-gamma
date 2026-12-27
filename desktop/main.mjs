@@ -64,11 +64,13 @@ ipcMain.on('prompt', (e, question, value) => {
   if (!own(e) || !win) { e.returnValue = null; return; }
   const text = String(question).slice(0, 20000), lines = text.split('\n').reduce((n, l) => n + 1 + Math.floor(l.length / 62), 0);
   const box = new BrowserWindow({ parent: win, modal: true, width: 480, height: Math.min(560, 150 + lines * 19), resizable: true, minimizable: false, maximizable: false, show: false, title: 'NumLab Gamma', webPreferences: { preload: path.join(HERE, 'preload.cjs'), contextIsolation: true, sandbox: true } });
-  let answer = null;
-  const ask = ev => { if (ev.sender === box.webContents) ev.returnValue = { text, value: String(value) }; }, reply = (ev, v) => { if (ev.sender === box.webContents) { answer = v; box.close(); } };
+  // the page gets its answer first; closing the window may take macOS a moment
+  let done = false;
+  const finish = v => { if (done) return; done = true; ipcMain.off('prompt-text', ask); ipcMain.off('prompt-reply', reply); e.returnValue = v; if (!box.isDestroyed()) box.destroy(); win?.focus(); };
+  const ask = ev => { if (ev.sender === box.webContents) ev.returnValue = { text, value: String(value) }; }, reply = (ev, v) => { if (!done && ev.sender === box.webContents) finish(v); };
   ipcMain.on('prompt-text', ask); ipcMain.on('prompt-reply', reply);
   box.once('ready-to-show', () => box.show());
-  box.on('closed', () => { ipcMain.off('prompt-text', ask); ipcMain.off('prompt-reply', reply); e.returnValue = answer; });
+  box.on('closed', () => finish(null));
   box.loadFile(path.join(HERE, 'prompt.html'));
 });
 ipcMain.on('agents', e => { if (own(e)) agents(); });
