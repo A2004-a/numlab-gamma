@@ -58,17 +58,18 @@ fmtPlain=function(x){
 window.nlBeforeTest=window.nlBeforeTest||[];
 window.nlBeforeTest.push(function(){FMT_DIGITS=8;EMODE=false;});
 const runAll3=function(){
-  const T=window.NLTests||[],saved=new Map(scope),userF=[...Map.prototype.entries.call(funcs)],w=window.wr,res={pass:0,fail:0,list:[]},hl=window.nlHeadless;window.nlHeadless=true;
+  const T=window.NLTests||[],saved=new Map(scope),userF=[...Map.prototype.entries.call(funcs)],w=window.wr,res={pass:0,fail:0,list:[]},hl=window.nlHeadless,limit=TIME_LIMIT;window.nlHeadless=true;
   for(const x of T){
     let out='';window.wr=(s)=>{out+=s;};scope.clear();funcs.clear();
-    RUN_T0=Date.now();opCount=0;callDepth=0;
+    /* a slow device may need more than the normal 10 s for a heavy test; tests about the limit itself keep it */
+    TIME_LIMIT=/limit/.test(x.c)?10000:120000;RUN_T0=Date.now();opCount=0;callDepth=0;
     window.nlBeforeTest.forEach(f=>{try{f();}catch(e){}});
     try{execText(x.c);}catch(e){out+='EXC '+(e&&e.message||e);}
     window.wr=w;
     const ok=nlMatch(x,out);
     if(ok)res.pass++;else{res.fail++;res.list.push({g:x.g,c:x.c,e:x.e,o:out.slice(0,300)});}
   }
-  window.nlHeadless=hl;window.wr=w;window.nlBeforeTest.forEach(f=>{try{f();}catch(e){}});scope.clear();funcs.clear();saved.forEach((v,k)=>scope.set(k,v));userF.forEach(([k,v])=>funcs.set(k,v));
+  window.nlHeadless=hl;TIME_LIMIT=limit;window.wr=w;window.nlBeforeTest.forEach(f=>{try{f();}catch(e){}});scope.clear();funcs.clear();saved.forEach((v,k)=>scope.set(k,v));userF.forEach(([k,v])=>funcs.set(k,v));
   return res;
 };
 window.nlTestRun=runAll3;

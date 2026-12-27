@@ -19,7 +19,7 @@ async function tab(re) {
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) wait[m.id]?.(m); else if (m.method === 'Runtime.exceptionThrown') log.push(m.params.exceptionDetails.exception?.description); };
   const send = (method, params = {}) => new Promise(ok => { wait[++id] = ok; ws.send(JSON.stringify({ id, method, params })); });
   const js = async code => { const r = (await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true })).result; if (r?.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); return r?.result?.value; };
-  await send('Runtime.enable'); return { send, js, log, close: () => ws.close() };
+  await send('Runtime.enable'); await until(() => js('document.readyState==="complete"')); return { send, js, log, close: () => ws.close() };
 }
 let p, err = '';
 async function start() {

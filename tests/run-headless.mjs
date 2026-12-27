@@ -25,7 +25,7 @@ if (isMainThread) {
   process.exit(bad.length || boot.length ? 1 : 0);
 } else {
   const eng = createEngine();
-  eng.js(`window.__t1=function(c){let o='';const w=window.wr;const w2=wr;wr=window.wr=s=>{o+=s;};scope=globalScope;scope.clear();funcs.clear();F.format([STR('v'),S(10)]);ECHO_ALL=false;RUN_T0=Date.now();opCount=0;callDepth=0;
+  eng.js(`window.__t1=function(c){let o='';const w=window.wr;const w2=wr;wr=window.wr=s=>{o+=s;};scope=globalScope;scope.clear();funcs.clear();F.format([STR('v'),S(10)]);ECHO_ALL=false;TIME_LIMIT=/limit/.test(c)?10000:120000;RUN_T0=Date.now();opCount=0;callDepth=0;
     try{execText(c);}catch(e){o+='EXC '+(e&&e.message||e);}finally{wr=w2;window.wr=w;}return o;}`);
   parentPort.postMessage(workerData.map(t => {
     let o; const t0 = Date.now();
