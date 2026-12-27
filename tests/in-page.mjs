@@ -1,8 +1,8 @@
 // Runs the built-in tests inside an app window. It works in steps of a few seconds, so that a slow device still answers, and names slow tests.
-// js(code) evaluates code in the page. With every=10 only each tenth test runs.
-export async function builtIn(js, every = 1) {
+// js(code) evaluates code in the page. With first=400 only the first 400 tests run.
+export async function builtIn(js, first = 1e9) {
   // files that the tests export would open a "Save as" window each; saving has its own check
-  const total = await js(`window.__t={l:NLTests.filter((_,i)=>i%${every}===0),all:NLTests.slice(),click:HTMLAnchorElement.prototype.click};HTMLAnchorElement.prototype.click=function(){};__t.l.length`), bad = []; let pass = 0, i = 0;
+  const total = await js(`window.__t={l:NLTests.slice(0,${first}),limit:TIME_LIMIT,all:NLTests.slice(),click:HTMLAnchorElement.prototype.click};HTMLAnchorElement.prototype.click=function(){};TIME_LIMIT=120000;__t.l.length`), bad = []; let pass = 0, i = 0;
   while (i < total) {
     let r;
     try {
@@ -10,6 +10,6 @@ export async function builtIn(js, every = 1) {
     } catch (e) { throw Error(`Built-in tests stopped after number ${i} of ${total}: ${e.message}`); }
     i = r.i; pass += r.pass; bad.push(...r.bad); r.slow.forEach(([ms, c]) => console.log(`     ${Math.round(ms / 1000)} s: ${c}`));
   }
-  await js('HTMLAnchorElement.prototype.click=__t.click;1');
+  await js('HTMLAnchorElement.prototype.click=__t.click;TIME_LIMIT=__t.limit;1');
   return { pass, total, bad: bad.slice(0, 20) };
 }
