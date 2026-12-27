@@ -1,0 +1,23 @@
+{
+  "name": "numlab-gamma",
+  "version": "0.0.1",
+  "description": "A Scilab-style numerical computing app that AI agents can control through MCP.",
+  "private": true,
+  "author": "A2004-a",
+  "homepage": "https://github.com/A2004-a/numlab-gamma",
+  "repository": { "type": "git", "url": "git+https://github.com/A2004-a/numlab-gamma.git" },
+  "type": "module",
+  "bin": { "numlab-gamma": "server/bin.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/build.mjs && node server/bin.mjs --serve --open",
+    "serve": "node tools/build.mjs && node server/bin.mjs --serve",
+    "mcp": "node server/bin.mjs",
+    "test": "node tests/run-all.mjs",
+    "test:engine": "node tests/run-headless.mjs",
+    "test:mcp": "node --test tests/mcp.test.mjs",
+    "test:agents": "node tests/agents.mjs",
+    "test:browser": "node tests/run-browser.mjs"
+  }
+}

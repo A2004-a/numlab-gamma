@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumLab Gamma by amiyo – Numerical Computing IDE</title>
+<meta name="description" content="A Scilab-style numerical computing IDE that runs entirely on your own machine.">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NumLab Gamma">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!--HEAD-->
+</head>
+<body>
+<div id="app">
+  <div id="menubar">
+    <span class="brand">
+      <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#0f766e"/><path d="M7 27 C 13 7, 19 7, 20 20 S 28 33, 33 13" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="20" r="3.2" fill="#f59e0b"/></svg>
+      <span style="display:flex;flex-direction:column;line-height:1"><span>NumLab Gamma</span><small style="font-weight:400;font-size:9px;color:var(--muted);margin-top:2px">by amiyo</small></span>
+    </span>
+    <div id="menus"></div>
+    <span class="grow"></span><button id="installBtn" title="Install NumLab Gamma on this device"><span aria-hidden="true">⬇</span><span class="lb">Install app</span></button><span class="ver" id="verTxt"></span>
+  </div>
+
+  <div id="toolbar">
+    <button class="tb" data-act="new" title="New script">📄</button>
+    <button class="tb" data-act="open" title="Open file from your computer">📂</button>
+    <button class="tb" data-act="save" title="Save (Ctrl+S)">💾</button>
+    <span class="sep"></span>
+    <button class="tb" data-act="run" title="Run script (F5)">▶ Run</button>
+    <button class="tb" data-act="sel" title="Run selection (F6)">▶ Selection</button>
+    <span class="sep"></span>
+    <button class="tb" data-act="clc" title="Clear console (F2)">🧹</button>
+    <button class="tb" data-act="gfx" title="Graphic window">📈</button>
+    <button class="tb" data-act="theme" title="Dark / light theme">🌓</button>
+    <span class="cwd">Current directory: <b>/home/user/numlab-gamma</b></span>
+  </div>
+
+  <div id="main">
+    <aside class="col" id="left">
+      <section class="dock" id="pFiles">
+        <div class="dh"><span>File Browser</span><span class="dbtn"><button id="newFileBtn" title="New script">＋</button><button id="fileImport" title="Import files from your computer">⤒</button><button id="fileExport" title="Export all files as one backup file">⤓</button><button id="demoToggle" title="Hide demo files (demo_*.sce)">👁</button><button data-close="pFiles" title="Close">×</button></span></div>
+        <div class="fsearch"><input id="fsq" type="text" placeholder="Search names and contents…" spellcheck="false"></div>
+        <div class="db" id="fileList"></div>
+      </section>
+    </aside>
+
+    <div id="center">
+      <section class="dock" id="pEditor">
+        <div class="dh"><span>SciNotes</span><span class="dbtn"><button id="edRun">▶ Run</button><button id="edSave">Save</button><button data-close="pEditor" title="Close">×</button></span></div>
+        <div id="tabs"></div>
+        <div id="fbar" hidden>
+          <div class="fr"><input type="text" id="fq" placeholder="Find" spellcheck="false"><button id="fprev" title="Previous (Shift+Enter)">▲</button><button id="fnext" title="Next (Enter)">▼</button><label title="Match upper and lower case"><input type="checkbox" id="fcase" aria-label="Match upper and lower case">Aa</label><label title="Regular expression"><input type="checkbox" id="fre" aria-label="Regular expression">.*</label><span id="fcount"></span><button id="fclose" title="Close (Esc)">×</button></div>
+          <div class="fr" id="frow2" hidden><input type="text" id="frep" placeholder="Replace with" spellcheck="false"><button id="frone">Replace</button><button id="frall">Replace all</button></div>
+        </div>
+        <div id="edwrap">
+          <div id="gut">1</div>
+          <div id="code"><div id="curline"></div><pre id="fl" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea><div id="acpop" hidden></div></div>
+        </div>
+        <div id="kbar" aria-label="Code keys"></div>
+        <div id="edstat"><span id="pos">Ln 1, Col 1</span><span id="edhint"></span><span id="edname"></span></div>
+      </section>
+      <div id="split" title="Drag to resize"></div>
+      <section class="dock" id="pConsole">
+        <div class="dh"><span>Console</span><span class="dbtn"><button id="conCopy" title="Copy console output">Copy</button><button id="conSave" title="Download console log">Save log</button><button id="conClear">Clear</button></span></div>
+        <div id="conScroll"><pre id="out"></pre><div id="inrow"><span id="prm">--&gt; </span><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
+      </section>
+    </div>
+
+    <aside class="col" id="right">
+      <section class="dock" id="pVars" style="flex:1.4 1 0">
+        <div class="dh"><span>Variable Browser</span><span class="dbtn"><button id="varSave" title="Download all variables as a workspace file">Save</button><button id="varLoad" title="Load a workspace file">Load</button><button id="varClear" title="Clear all variables">Clear</button><button data-close="pVars" title="Close">×</button></span></div>
+        <div class="fsearch"><input id="vq" type="text" placeholder="Filter variables…  (right-click a vector/matrix to plot it)" spellcheck="false"></div>
+        <div class="db" id="varList"></div>
+      </section>
+      <section class="dock" id="pHist" style="flex:1 1 0">
+        <div class="dh"><span>Command History</span><span class="dbtn"><button id="histClear">Clear</button><button data-close="pHist" title="Close">×</button></span></div>
+        <div class="db" id="histList"></div>
+      </section>
+      <section class="dock" id="pNews" style="flex:1 1 0">
+        <div class="dh"><span>News Feed</span><span class="dbtn"><button data-close="pNews" title="Close">×</button></span></div>
+        <div class="db" id="newsList"></div>
+      </section>
+      <section class="dock hide" id="pHelp" style="flex:1.8 1 0">
+        <div class="dh"><span>Help Browser</span><span class="dbtn"><button data-close="pHelp" title="Close">×</button></span></div>
+        <div class="hsearch"><input id="hq" type="text" placeholder="Search functions…" spellcheck="false"></div>
+        <div class="db" id="helpBody"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div id="status"><span id="stState">Ready</span><span class="grow"></span><span id="stDev" title="Connection, install and storage status" style="cursor:pointer;margin-right:12px;display:none !important">…</span><span id="stVars">0 variables</span><span id="stVer"></span></div>
+  <nav id="bnav"><button data-v="code"><b>✎</b><span>Code</span></button><button data-v="console"><b>▶</b><span>Console</span></button><button data-v="files"><b>▤</b><span>Files</span></button><button data-v="vars"><b>𝑥</b><span>Variables</span></button></nav>
+</div>
+
+<!-- floating graphic window -->
+<div id="gfx">
+  <div class="wh" id="gfxHead"><span>Graphic window number 0</span><button id="gfxClose" title="Close">×</button></div>
+  <div class="wm"><button id="gfxPng">Export PNG</button><button id="gfxCopy">Copy image</button><button id="gfxReset">Reset zoom</button><button id="gfxGrid">Toggle grid</button><button id="gfxClear">Clear figure</button></div>
+  <div class="wb"><canvas id="cv"></canvas></div>
+  <div class="wf" id="gxy">&nbsp;</div>
+</div>
+
+<div id="drop">Drop files to import them into the workspace</div>
+<div id="mask"><div id="modal"><h3 id="mt"></h3><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></div></div>
+
+<div id="installHelp"><div class="box"><h3>Install NumLab Gamma</h3><div id="installHelpTxt"></div><button id="installHelpOk">Got it</button></div></div>
+<!--SCRIPTS-->
+</body>
+</html>

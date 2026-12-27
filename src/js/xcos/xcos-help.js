@@ -1,0 +1,38 @@
+/* Help for Xcos: one page per block, written from the block definitions, and the simulation, file and palette functions */
+(() => {
+  const X = window.nlXcos, cat = 'Xcos blocks'; if (!DOC_CATS.includes(cat)) DOC_CATS.push(cat);
+  Object.keys(X.B).forEach(n => { const b = X.B[n]; if (DOC[n]) return; DOC[n] = { name: n, cat, sig: 'blk = ' + n + '("define")', desc: 'Xcos block: ' + b.title + (b.pal ? ' (palette "' + b.pal + '")' : '') + '. ' + (b.l.length ? 'Parameters, in the order of blk.graphics.exprs: ' + b.l.map((l, i) => String(l).replace(/\s+/g, ' ') + (typeof b.e[i] === 'string' && b.e[i].length < 25 && b.e[i] ? ' [' + b.e[i].replace(/\n/g, ';') + ']' : '')).join('; ') + '.' : 'No parameters.'), ex: 'loadXcosLibs(); ' + n + '("define")' }; });
+  addHelp(String.raw`cat:Xcos (modeling and simulation)
+loadXcosLibs/loadScicos|loadXcosLibs()|Loads the Xcos blocks, so that their functions such as CONST_m("define") can be called.|loadXcosLibs()
+xcosValidateBlockSet|status = xcosValidateBlockSet(block)|Checks that a block can be defined and that its fields are consistent.|xcosValidateBlockSet("BIGSOM_f")
+scicos_simulate|Info = scicos_simulate(scs_m [,Info] [,ContextValues] [,"nw"])|Simulates an Xcos diagram without the editor. ContextValues is a struct of values that replace those of the context; "nw" does not draw the scopes. Results come from the blocks "To workspace" (TOWS_c). Blocks with C, Fortran or Modelica code cannot run.|loadXcosLibs(); importXcosDiagram("SCI/modules/xcos/demos/batch_simulation.zcos"); scicos_simulate(scs_m, "nw"); counter.values(1:4)
+xcos_simulate|[Info, status] = xcos_simulate(scs_m, needcompile)|Simulates a diagram and runs pre_xcos_simulate(scs_m, needcompile) and post_xcos_simulate(%cpr, scs_m, needcompile) if you defined them.|loadXcosLibs(); importXcosDiagram("SCI/modules/xcos/demos/batch_simulation.zcos"); xcos_simulate(scs_m, 4);
+scicosim|[state, t] = scicosim(state, tcur, tf, sim, "start"\|"run"\|"finish"\|"linear", tol)|Runs a compiled diagram (%cpr.state and %cpr.sim, from the output Info(2) of scicos_simulate) step by step.|loadXcosLibs(); importXcosDiagram("SCI/modules/xcos/demos/batch_simulation.zcos"); I = scicos_simulate(scs_m, "nw"); typeof(I(2))
+lincos|sys = lincos(scs_m [,x0,u0 [,param]])|Linear state-space model of a diagram with input ports (IN_f) and output ports (OUT_f), around x0 and u0.|loadXcosLibs(); d = scicos_diagram(); d.objs = list(IN_f("define"), CLR("define"), OUT_f("define"), scicos_link(from=[1 1 0],to=[2 1 1]), scicos_link(from=[2 1 0],to=[3 1 1])); lincos(d)
+steadycos|[X,U,Y,XP] = steadycos(scs_m,X,U,Y,Indx,Indu,Indy [,Indxp [,param]])|Steady state of a diagram with ports. Indx, Indu and Indy are the numbers of the values that are free.|loadXcosLibs(); d = scicos_diagram(); d.objs = list(IN_f("define"), CLR("define"), OUT_f("define"), scicos_link(from=[1 1 0],to=[2 1 1]), scicos_link(from=[2 1 0],to=[3 1 1])); [x,u,y] = steadycos(d,[],[],2,1,1,[])
+scicos_time|t = scicos_time()|Current time of the simulation. For the code of a block.|help scicos_time
+phase_simulation|p = phase_simulation()|1: the simulator is on a discrete activation; 2: it integrates the continuous states. For the code of a block.|help phase_simulation
+curblock|n = curblock()|Number of the block that is running, in the compiled diagram.|help curblock
+set_blockerror|set_blockerror(n)|Called by the code of a block to stop the simulation. n=-1: input out of the domain, -2: singularity, -3: internal error, -16: no memory; other values: number of the error.|help set_blockerror
+set_xproperty/pointer_xproperty|set_xproperty(p) ; p = pointer_xproperty()|Type of each continuous state of the running block: 1 differential, -1 algebraic.|help set_xproperty
+getblocklabel|label = getblocklabel(n)|Label of the block number n of the compiled diagram, during a simulation.|help getblocklabel
+scicos_debug|scicos_debug(level) ; level = scicos_debug()|Debug level of the simulator, from 0 (nothing) to 3.|scicos_debug()
+scicos_log|scicos_log("TRACE"\|"DEBUG"\|"INFO"\|"WARNING"\|"ERROR"\|"FATAL")|Detail of the messages of the simulator.|scicos_log("WARNING")
+scicos_setfield|x = scicos_setfield(name, value, x)|Changes one field of an Xcos structure.|p = scicos_setfield("tf", 7, scicos_params()); p.tf
+getscicosvars|v = getscicosvars(names)|Working arrays of the simulator and compiler, for the code of a block.|help getscicosvars
+importXcosDiagram|status = importXcosDiagram(file)|Reads a .zcos or .xcos file into the variable scs_m. Four example diagrams are included as SCI/modules/xcos/demos: batch_simulation, Command, demo_Datatype and Electrical_circuit. They were rebuilt for NumLab and are not copies of the files of Scilab.|importXcosDiagram("SCI/modules/xcos/demos/Command.zcos")
+xcosDiagramToScilab|scs_m = xcosDiagramToScilab(file) ; xcosDiagramToScilab(file, scs_m)|Reads or writes an Xcos diagram (.zcos or .xcos).|loadXcosLibs(); d = scicos_diagram(); d.objs(1) = CONST_m("define"); xcosDiagramToScilab("one.zcos", d); typeof(xcosDiagramToScilab("one.zcos"))
+scicosDiagramToScilab|scs_m = scicosDiagramToScilab(file) ; scicosDiagramToScilab(file, scs_m)|Older name of xcosDiagramToScilab.|scicosDiagramToScilab("SCI/modules/xcos/demos/Command.zcos");
+xcosDiagramExport|xcosDiagramExport(diagram, file)|Picture of a diagram or of a diagram file: .svg, and in the browser also .png and .jpg.|xcosDiagramExport("SCI/modules/xcos/demos/Command.zcos", "command.svg")
+xcosPal|pal = xcosPal([name])|A new, empty palette.|pal = xcosPal("My blocks")
+xcosPalAddBlock|pal = xcosPalAddBlock(pal, block [,pal_icon [,style]])|Adds a block (function name or block structure) to a palette.|loadXcosLibs(); pal = xcosPalAddBlock(xcosPal("My blocks"), "SUM_f")
+xcosPalAdd|[status, msg] = xcosPalAdd(pal [,category])|Shows a palette, or a palette saved in a .sod file, in the diagram editor.|loadXcosLibs(); xcosPalAdd(xcosPalAddBlock(xcosPal("My blocks"), "SUM_f"))
+xcosPalDelete|[status, msg] = xcosPalDelete(name)|Removes a palette that you added.|xcosPalAdd(xcosPal("My blocks")); xcosPalDelete("My blocks")
+xcosPalMove|[status, msg] = xcosPalMove(source, target)|Moves or renames a palette.|xcosPalAdd(xcosPal("A")); xcosPalMove("A", ["Mine" "A"]); xcosPalDelete(["Mine" "A"])
+xcosPalExport|[status, msg] = xcosPalExport(pal, path)|Saves a palette in a file for xcosPalAdd.|xcosPalExport(xcosPal("A"), "a.sod")
+xcosPalGenerateAllIcons|xcosPalGenerateAllIcons(path)|Writes the icon of each block as an .svg file.|loadXcosLibs(); f = xcosPalGenerateAllIcons("icons"); size(f)
+xcosAddToolsMenu|xcosAddToolsMenu(label, command)|Adds a command to the menu Tools of the diagram editor. The command can use scs_m (the diagram) and blk (the selected block).|xcosAddToolsMenu("count", "disp(length(scs_m.objs))")
+xcosUpdateBlock|xcosUpdateBlock(blk)|Replaces a block of the open diagram. Needs the diagram editor.|help xcosUpdateBlock
+getModelicaPath|[modelica_path, modelica_directory] = getModelicaPath()|Folders of the Modelica files. NumLab has no Modelica compiler; its electrical and hydraulic blocks have built-in equations.|[p, d] = getModelicaPath()`);
+  addNews('Step 167 – Xcos and more file formats', 'Xcos block diagrams: 219 blocks in 21 palettes, electrical and hydraulic circuits, super blocks, scopes, .zcos files, undo, and simulation from the editor or with scicos_simulate. Also new: polynomials with complex coefficients, classdef, debug as text commands, HDF5 and Parquet files, FMU descriptions, more solver options, EMF and PDF export. Fixed: http_get sends auth="user:password", isequal compares lists correctly, clear f removes a function.');
+})();

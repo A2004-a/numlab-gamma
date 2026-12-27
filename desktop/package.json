@@ -1,0 +1,40 @@
+{
+  "name": "numlab-gamma-desktop",
+  "productName": "NumLab Gamma",
+  "version": "0.0.1",
+  "description": "NumLab Gamma for macOS, Windows and Linux",
+  "author": "A2004-a <A2004-a@users.noreply.github.com>",
+  "homepage": "https://github.com/A2004-a/numlab-gamma",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.a2004-a.numlab-gamma",
+    "productName": "NumLab Gamma",
+    "asar": false,
+    "directories": { "output": "out" },
+    "files": ["main.mjs", "preload.cjs", "prompt.html"],
+    "extraResources": [
+      { "from": "..", "to": "numlab", "filter": ["package.json", "dist/**/*", "!dist/app.js.map", "!dist/numlab-gamma.html", "server/**/*", "tools/agent-setup.mjs", "tests/run-headless.mjs"] }
+    ],
+    "icon": "../src/assets/icon-512.png",
+    "electronLanguages": ["en", "en-US"],
+    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "category": "public.app-category.education", "identity": "-", "hardenedRuntime": false },
+    "dmg": { "artifactName": "NumLab-Gamma-mac-${arch}.${ext}", "title": "NumLab Gamma" },
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "artifactName": "NumLab-Gamma-windows-setup.${ext}", "oneClick": true, "perMachine": false },
+    "portable": { "artifactName": "NumLab-Gamma-windows-portable.${ext}" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Science", "executableName": "numlab-gamma", "synopsis": "Scilab-style numerical computing" },
+    "appImage": { "artifactName": "NumLab-Gamma-linux.${ext}" },
+    "deb": { "artifactName": "NumLab-Gamma-linux.${ext}" }
+  }
+}

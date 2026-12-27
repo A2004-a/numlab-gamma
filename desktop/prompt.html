@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NumLab Gamma</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;height:100vh;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;gap:12px;font:14px system-ui,sans-serif;background:Canvas;color:CanvasText}
+#q{flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+input{font:14px ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid GrayText;border-radius:6px}
+div:last-child{display:flex;justify-content:flex-end;gap:8px}
+button{font:inherit;padding:6px 18px;border-radius:6px;border:1px solid GrayText;background:ButtonFace;color:ButtonText}
+button.p{background:#0f766e;border-color:#0f766e;color:#fff}
+</style></head><body>
+<label id="q" for="v"></label><input id="v" autofocus autocomplete="off" spellcheck="false">
+<div><button id="no">Cancel</button><button id="ok" class="p">OK</button></div>
+<script>
+const a = box.ask(), v = document.getElementById('v'); document.getElementById('q').textContent = a.text; v.value = a.value; v.select();
+document.getElementById('ok').onclick = () => box.reply(v.value); document.getElementById('no').onclick = () => box.reply(null);
+addEventListener('keydown', e => { if (e.key === 'Escape') box.reply(null); else if (e.key === 'Enter' && e.target === v) box.reply(v.value); });
+</script></body></html>

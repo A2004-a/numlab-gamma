@@ -1,0 +1,14 @@
+/* Layout fixes of NumLab Gamma: nothing clipped or wrapped at any width */
+.dh>span:first-child{white-space:nowrap}
+#pFiles .dbtn{gap:0}
+#pFiles .dbtn button{padding:0 4px}
+@media (pointer:fine){
+  .fi:not(:hover) .x,.fi:not(:hover) .a{display:none}
+}
+table.vt th,table.vt td{padding-left:6px;padding-right:6px}
+table.vt td{max-width:104px}
+#outline,#pos{margin-right:8px;white-space:nowrap}
+@media (max-width:600px){
+  .brand{padding-right:6px;margin-right:4px}
+  .brand>span{display:none!important}
+}

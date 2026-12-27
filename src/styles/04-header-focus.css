@@ -1,0 +1,13 @@
+/* Step 111: header – keep the version label and Install button from overlapping */
+#menubar{gap:4px}
+#menubar .ver{white-space:nowrap;margin-left:6px;flex:none}
+#installBtn{flex:none;white-space:nowrap}
+#fileList .fi,#fileList div{text-overflow:ellipsis}
+
+#errline{position:absolute;left:0;right:0;background:rgba(220,38,38,.18);border-left:3px solid #dc2626;pointer-events:none;display:none}
+
+button:focus-visible,[role=tab]:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent,#0f766e);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#mbody table.keys label{display:inline-flex;align-items:center;gap:6px}
+#mbody table.keys input[type=checkbox]{width:auto;margin:0}

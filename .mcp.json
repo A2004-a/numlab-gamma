@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "numlab-gamma": {
+      "command": "node",
+      "args": [
+        "-e",
+        "const f=require('fs'),p=require('path');let d=process.cwd();while(!f.existsSync(p.join(d,'server/bin.mjs'))&&d!==p.dirname(d))d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'server/bin.mjs')))"
+      ]
+    }
+  }
+}

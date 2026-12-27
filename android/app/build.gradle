@@ -1,0 +1,31 @@
+import groovy.json.JsonSlurper
+plugins { id 'com.android.application' }
+
+def ver = new JsonSlurper().parse(new File(rootDir.parentFile, 'package.json')).version
+def num = ver.split(/\./).collect { it as int }
+
+/* the same page as in the browser: run "npm run build" first */
+abstract class WebFiles extends DefaultTask {
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getDist()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @Inject abstract FileSystemOperations getFs()
+    @TaskAction void copy() { fs.sync { from(dist) { include 'index.html', 'app.js', 'app.css', 'manifest.webmanifest', 'icons/**' }; into out } }
+}
+def web = tasks.register('webFiles', WebFiles) { dist.set(new File(rootDir.parentFile, 'dist')) }
+
+android {
+    namespace 'io.github.a2004a.numlabgamma'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.a2004a.numlabgamma'
+        minSdk 26
+        targetSdk 36
+        versionCode num[0] * 10000 + num[1] * 100 + num[2]
+        versionName ver
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    dependenciesInfo { includeInApk false }
+    lint { abortOnError true; checkReleaseBuilds true }
+}
+androidComponents { onVariants(selector().all()) { it.sources.assets.addGeneratedSourceDirectory(web) { t -> t.out } } }
+dependencies { implementation 'androidx.webkit:webkit:1.16.0' }

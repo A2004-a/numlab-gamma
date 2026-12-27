@@ -1,0 +1,8 @@
+#installBtn{display:none;align-items:center;gap:5px;margin-left:8px;padding:3px 10px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:5px;font:600 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#installBtn:hover{filter:brightness(1.1)}
+#installBtn.show{display:inline-flex}
+#installHelp{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:99999}
+#installHelp.show{display:flex}
+#installHelp .box{background:var(--chrome2,#fff);color:var(--ink,#111);max-width:340px;margin:16px;padding:18px 20px;border-radius:10px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#installHelp h3{margin:0 0 8px;font-size:16px}
+#installHelp button{margin-top:12px;padding:6px 14px;border:0;border-radius:6px;background:var(--accent,#2a6fdb);color:#fff;cursor:pointer;font-weight:600}

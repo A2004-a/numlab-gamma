@@ -1,0 +1,6 @@
+# Codex reads this file only when you trust this folder.
+# The one-liner finds server/bin.mjs also when Codex starts in a subfolder.
+[mcp_servers.numlab-gamma]
+command = "node"
+args = ["-e", "const f=require('fs'),p=require('path');let d=process.cwd();while(!f.existsSync(p.join(d,'server/bin.mjs'))&&d!==p.dirname(d))d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'server/bin.mjs')))"]
+tool_timeout_sec = 620

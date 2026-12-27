@@ -1,0 +1,248 @@
+/* The look of NumLab Gamma: quiet rounded panels, one accent taken from the logo, flat icon buttons.
+   "html" in front of a rule makes it win over styles that scripts add later. */
+:root{
+  --lw:232px;--rw:330px;
+  --chrome:#e9eeed;--chrome2:#fbfcfc;--line:#d5dddb;--dock:#fbfcfc;--dock-ink:#182422;
+  --ink:#182422;--muted:#51605d;--con-bg:#fff;--con-ink:#141d1b;--err:#b42318;--in:#0b5f59;
+  --sel:#cfe9e5;--accent:#0f766e;--on-accent:#fff;--tbl:#fff;--hover:#e5edeb;--ok:#0b6b3a;
+  --r:10px;--gap:8px;--shadow:0 1px 2px rgba(16,40,36,.06);--pop:0 12px 32px rgba(16,40,36,.18),0 2px 6px rgba(16,40,36,.08);
+  --ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  accent-color:var(--accent);scrollbar-color:#b3c0bd transparent;
+}
+[data-theme=dark]{
+  --chrome:#0d1413;--chrome2:#172120;--line:#2b3937;--dock:#172120;--dock-ink:#e3ecea;
+  --ink:#e3ecea;--muted:#9dafab;--con-bg:#131c1b;--con-ink:#e6efed;--err:#ff8a7a;--in:#7fd9cd;
+  --sel:#1d4a45;--accent:#4cc9b8;--on-accent:#04211d;--tbl:#131c1b;--hover:#243230;--ok:#6fd39b;
+  --shadow:none;--pop:0 16px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);
+  color-scheme:dark;scrollbar-color:#43544f transparent;
+}
+body{font-family:var(--ui)}
+::selection{background:var(--sel)}
+button:focus-visible,[role=tab]:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* top bars: one surface */
+#menubar{height:38px;padding:0 10px;border-bottom:0}
+.brand{gap:9px;border-right:0;padding-right:4px;margin-right:8px;font-size:13.5px;letter-spacing:-.01em}
+.brand svg{width:24px;height:24px}
+.mi>button{padding:5px 10px;border-radius:7px}
+#menubar .ver{font-size:11.5px}
+html .dd{padding:5px;border-radius:var(--r);box-shadow:var(--pop)}
+.dd button{border-radius:6px;padding:6px 10px;align-items:center}
+.dd button:hover,.dd button:focus{background:var(--accent);color:var(--on-accent)}
+.dd button small{font-size:11px}
+.dd hr{margin:5px 8px}
+#toolbar{background:var(--chrome2);padding:2px 10px 8px;gap:2px}
+#toolbar .tb{height:30px;min-width:32px;border-color:transparent;background:transparent;border-radius:7px;padding:3px 9px}
+#toolbar .tb:hover{background:var(--hover);border-color:transparent}
+#toolbar .tb[data-act=run]{padding:3px 14px;margin-right:4px}
+#toolbar .tb[data-act=run]:hover{background:var(--accent)}
+.sep{height:18px;margin:0 8px}
+.cwd{margin-left:auto;font-size:11.5px}.cwd b{font-weight:500}
+
+/* panels */
+#main{gap:var(--gap);padding:var(--gap)}
+.col{gap:var(--gap)}
+.dock{border-radius:var(--r);box-shadow:var(--shadow)}
+.dock>:first-child{border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0}
+.dock>:last-child{border-radius:0 0 calc(var(--r) - 1px) calc(var(--r) - 1px)}
+.dh{min-height:34px;padding:3px 6px 3px 12px;border-bottom-color:transparent;font-size:12.5px}
+.dbtn{gap:2px}
+.dbtn button{border:0;border-radius:6px;color:var(--muted);font-weight:500}
+.dbtn button:hover{background:var(--hover);color:var(--ink)}
+.fsearch,.hsearch{padding:0 10px 8px}
+.fsearch input,.hsearch input,#fbar input[type=text]{padding:5px 9px;border-radius:7px;font:12px var(--ui)}
+.fsearch input::placeholder,.hsearch input::placeholder{color:var(--muted);opacity:1}
+#split{height:var(--gap);position:relative}
+#split::after,.colsz::after{content:"";position:absolute;inset:0;margin:auto;width:36px;height:3px;border-radius:3px;background:var(--muted);opacity:0}
+.colsz::after{width:3px;height:36px}
+#split:hover,#split.drag,.colsz:hover,.colsz.drag{background:none;opacity:1}
+#split:hover::after,#split.drag::after,.colsz:hover::after,.colsz.drag::after{opacity:.8;background:var(--accent)}
+#szL{left:calc(var(--lw) + var(--gap))}#szR{right:calc(var(--rw) + var(--gap))}
+
+#pConsole>.dh,#pHist>.dh{border-bottom-color:var(--line)}
+
+/* lists */
+#fileList,#histList{padding:4px 6px}
+.fi{border-radius:6px;padding:4px 8px;font-size:12.5px}
+.fi.in{padding-left:24px}
+.fi.sel{font-weight:600}
+.vt tr>:last-child{width:1%;max-width:none!important;padding-right:10px}
+.fi.kb{box-shadow:inset 0 0 0 1px var(--accent)}
+.fo,.hi,.fh{border-radius:6px}
+.ftitle{padding:4px 8px;font-weight:500;font-size:11.5px}
+table.vt th{font-size:11.5px;font-weight:500;white-space:nowrap;padding:5px 6px}
+table.vt td{padding:5px 6px;border-bottom-color:color-mix(in srgb,var(--line) 55%,transparent)}
+table.vt td:first-child{position:relative;font-weight:600}
+table.vt td:first-child,table.vt th:first-child{padding-left:12px}
+.vx{float:none;position:absolute;right:2px;top:4px;background:var(--hover);border-radius:4px;padding:0 4px}
+.vt .ty{font:500 11px var(--ui);padding:1px 7px;border-radius:9px;background:var(--hover);color:var(--ink)}
+.vt .ty::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--muted)}
+.vt .ty[data-k=constant]::before{background:#2f7fd6}.vt .ty[data-k=string]::before{background:#2f9e5b}.vt .ty[data-k=boolean]::before{background:#d98a14}.vt .ty[data-k=function]::before{background:#9a5bd0}.vt .ty[data-k=polynomial]::before{background:#d24d83}
+.empty-msg{padding:14px 12px;line-height:1.6}
+.empty-msg code{font:12px var(--mono);background:var(--hover);padding:1px 6px;border-radius:5px}
+.news{padding:10px 12px;line-height:1.5}
+
+/* editor */
+#tabs{background:var(--chrome2);padding:0 8px;gap:2px;min-height:30px;border-radius:0!important}
+.tab{border-right:0;border-radius:7px 7px 0 0;padding:5px 10px}
+.tab:hover{background:var(--hover)}
+.tab.act{background:none;box-shadow:inset 0 -2px 0 var(--accent)}
+.tab .x{border-radius:4px;padding:0 4px;margin-right:-4px}
+#gut{background:var(--con-bg);border-right:0;padding-left:10px;padding-right:12px}
+#curline{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+#marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#edstat{background:var(--chrome2);padding:4px 12px}
+#outline{border-radius:6px!important;padding:1px 4px}
+html #olp{background:var(--chrome2)}
+#acpop{border-radius:8px;padding:4px;box-shadow:var(--pop)}
+#acpop div{border-radius:5px}
+#acpop div.on{color:var(--on-accent)}
+#fbar{background:var(--chrome2);padding:6px 10px}
+#fbar button{border-radius:6px;padding:3px 9px}
+
+/* console and status line */
+#conScroll{padding:8px 14px 12px}
+#prm{color:var(--accent);font-weight:700}
+#status{background:var(--chrome);border-top:0;padding:0 14px 6px;line-height:18px}
+
+/* plot window */
+#gfx,html .nlgui{border-radius:12px;box-shadow:var(--pop)}
+#gfx{border-color:var(--line)}
+#gfx .wh{background:var(--chrome2);color:var(--ink);padding:7px 8px 5px 14px;gap:4px;font-size:12.5px}
+#gfx .wh>span:first-child{flex:1}
+#gfx .wh button{color:var(--muted);border-radius:6px;min-width:28px;min-height:26px}
+#gfx .wh button:hover{background:var(--hover);color:var(--ink)}
+#gfx .wm,#gfx .wf,[data-theme=dark] #gfx .wm,[data-theme=dark] #gfx .wf{background:var(--chrome2);border-color:var(--line);color:var(--muted)}
+#gfx .wm{padding:2px 10px 8px;gap:2px}
+#gfx .wm button,[data-theme=dark] #gfx .wm button:not(.on){background:transparent;border-color:transparent;border-radius:7px;color:var(--ink)}
+#gfx .wm button:hover,[data-theme=dark] #gfx .wm button:not(.on):hover{background:var(--hover);border-color:transparent}
+html #gfx .wm button.tool.on,html[data-theme=dark] #gfx .wm button.tool.on{background:var(--sel);color:var(--ink)!important;font-weight:600}
+#gfx .gp,[data-theme=dark] #gfx .gp{background:var(--chrome2);border-color:var(--line);border-radius:var(--r);box-shadow:var(--pop);padding:5px}
+#gfx .wf{font:11.5px var(--ui);padding:5px 14px}
+#gfx.gmax{border-radius:0}
+
+/* dialogs and palette */
+#mask{background:rgba(8,22,20,.38)}
+#modal,#installHelp .box{border-radius:16px;box-shadow:var(--pop)}
+#modal h3{background:none;color:var(--ink);padding:18px 22px 4px;font-size:16px;letter-spacing:-.01em;border-radius:16px 16px 0 0}
+#modal .mb{padding:12px 22px 18px;line-height:1.5}
+#modal .mf{padding:12px 22px 18px;border-top:0}
+#modal .mf button{border-radius:8px;padding:7px 18px;font-weight:500;background:var(--chrome2)}
+#modal .mf button:hover{background:var(--hover)}
+#modal .mf button.pri,#modal .mf button.pri:hover{background:var(--accent);color:var(--on-accent)}
+#modal .mf button.pri:hover,#toolbar .tb[data-act=run]:hover{filter:brightness(1.1)}
+#modal input:not([type=checkbox]):not([type=radio]):not([type=color]),#modal select{border-radius:7px}
+#modal table.keys tr:has(input,select,button) td:first-child{font-family:var(--ui);color:var(--ink);font-weight:500;padding-right:28px}
+#modal table.keys input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:34px;height:20px;padding:0;border:0;border-radius:10px;background:#7d8c89;position:relative;cursor:pointer}
+#modal table.keys input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+#modal table.keys input[type=checkbox]:checked{background:var(--accent)}
+#modal table.keys input[type=checkbox]:checked::after{transform:translateX(14px)}
+html #pal{background:rgba(8,22,20,.3)}
+html #palbox{border-radius:14px;box-shadow:var(--pop)}
+html #palq{font:15px var(--ui);padding:14px 18px;background:var(--chrome2)}
+html #pall{padding:6px}
+html #pall div{border-radius:7px;padding:7px 12px}
+html #pall div.on{color:var(--on-accent)}
+html #pall small{opacity:.85}
+
+/* Xcos and windows made by scripts */
+html #xg .bar{padding:8px 10px}
+html #xg button{border-radius:7px;background:var(--chrome2)}
+html #xg button:hover{background:var(--hover)}
+html #xg .menu{border-radius:var(--r);box-shadow:var(--pop);background:var(--chrome2)}
+html .nlgui{border-color:var(--line)}
+html .nlgui .gh{border-radius:11px 11px 0 0;padding:7px 8px 7px 12px}
+
+@media (max-width:900px){
+  #main{padding:6px;gap:6px}
+  #menus{padding-right:20px}
+  /* a fade shows that the menus scroll sideways; a mask would hide the open menu */
+  #menubar::after{content:"";position:absolute;right:0;top:0;bottom:0;width:26px;background:linear-gradient(90deg,transparent,var(--chrome2));pointer-events:none}
+  .dd{z-index:2}
+  #toolbar{padding-bottom:6px}
+  #center{gap:6px}
+  body[data-mv=vars] #right #pVars{flex:1 0 auto!important;max-height:none}
+  #status{padding:0 12px 4px}
+  #bnav{padding:4px 6px}
+  #bnav button{border-top:0;padding:4px 0;gap:3px}
+  #bnav button .ic{width:20px;height:20px}
+  #bnav button.on{background:none;color:var(--accent)}
+  #bnav button>:first-child{padding:4px 18px;border-radius:14px;display:inline-flex}
+  #bnav button.on>:first-child{background:var(--sel)}
+  #gfx,#gfx.gmax{border-radius:12px}
+}
+@media (max-width:600px){#toolbar{padding:2px 6px 6px;gap:0}#toolbar .tb{height:36px;padding:3px 0;min-width:0;flex:1 1 0}#toolbar .tb[data-act=run]{flex:none}#toolbar .tb[data-act=run]{padding:3px 12px}}
+#verTxt{display:none}
+
+/* controls that no other rule styles */
+select{border:1px solid var(--line);border-radius:7px;background:var(--con-bg);color:var(--con-ink);font:12px var(--ui);padding:3px 6px}
+#figSel{margin-left:0!important;font-size:12px!important}
+#fbar label{border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink);cursor:pointer;position:relative}
+#fbar label input{position:absolute;opacity:0;inset:0;cursor:pointer}
+#fbar label:has(input:checked){background:var(--sel);border-color:var(--accent)}
+#fbar label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+#modal .vetb button{border:1px solid var(--line);border-radius:7px;background:var(--chrome2);padding:4px 10px!important}
+#modal .vetb button:hover{background:var(--hover)}
+#modal .vetb{margin-bottom:12px!important}
+#modal table.grid input:not([type=checkbox]){border:0;border-radius:0;text-align:right;background:transparent}
+#modal table.grid input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+#modal .hr{padding:8px 10px;border-radius:8px;border-bottom:0;line-height:1.4}
+#modal .hr b{font:600 13px var(--ui)}
+#modal .hr small{font-size:12px}
+
+/* side column: panels keep a usable height and the column scrolls */
+#right{overflow-y:auto;scrollbar-width:thin}
+#right>.dock{min-height:150px}
+#right>#pHelp{flex:3 1 0!important;min-height:280px}
+#right>#pBp,#right>#pW,#right>#pK,#right>#pRp{min-height:200px}
+.dock input:not([type]),.dock input[type=text]{border:1px solid var(--line);border-radius:7px;background:var(--con-bg);color:var(--con-ink);padding:4px 8px;font:12px var(--ui)}
+.dock .db button,.dock>div:not(.dh):not(#tabs) button{border:1px solid var(--line);border-radius:6px;background:var(--chrome2);padding:2px 9px;font-size:12px}
+.dock .db button:hover{background:var(--hover)}
+#conScroll #cmd{border:0;background:transparent;padding:0;font:inherit}
+
+/* help */
+#helpBody{padding:6px 12px 12px;line-height:1.5}
+#helpBody .hv{color:var(--con-ink)}
+#helpBody .hv h4{font-size:17px;margin:10px 0 6px}
+#helpBody .hsig,#helpBody .hex pre{background:var(--hover);border-radius:8px;padding:8px 10px;margin:8px 0}
+#helpBody .hex button{margin:0 6px 6px 0;padding:4px 10px}
+#helpBody .hr{padding:8px 4px}
+#helpBody summary{padding:4px 0}
+
+/* plot properties: beside the plot instead of over it */
+html #nlPE{background:var(--chrome2);color:var(--ink);border-left-color:var(--line);font:12px var(--ui)}
+#gfx .wb:has(#nlPE.on) canvas{width:calc(100% - min(240px,78%))}
+html #nlPE .pt{background:none;border-bottom-color:var(--line);padding:8px}
+html #nlPE .pt button{color:var(--muted);border-radius:6px;min-width:26px}
+html #nlPE .pr{padding:3px 8px}
+html #nlPE .pr input[type=text],html #nlPE .pr select{background:var(--con-bg);color:var(--con-ink);border-color:var(--line);border-radius:6px;padding:3px 6px}
+html #nlPE .pr input[type=color]{height:24px;border:1px solid var(--line);border-radius:6px;background:var(--con-bg);padding:2px}
+html #nlPE .pr .ro{color:var(--muted)}
+html #nlPE .ps{border-top-color:var(--line);color:var(--muted)}
+html #nlPE .ps.bad{color:var(--err)}
+
+/* windows made by scripts keep light paper, as their own colors expect it */
+html .nlgui{color-scheme:light;accent-color:#0f766e}
+html .nlgui .gh{background:var(--chrome2);color:var(--ink);font-weight:600;border-bottom:1px solid var(--line)}
+html .nlgui .gh button{color:var(--muted);border-radius:6px;min-width:26px}
+.nlgui .gb button,.nlgui .gb input:not([type]),.nlgui .gb input[type=text],.nlgui .gb select,.nlgui .gb textarea{border:1px solid #c3cfcc;border-radius:7px;background:#fff;color:#141d1b;font:13px var(--ui);padding:3px 8px}
+.nlgui .gb button{background:#eef3f2}
+.nlgui .gb button:hover{background:#dfe9e7}
+.nlgui label{display:inline-flex;align-items:center;gap:6px}
+
+/* debugging */
+#pDebug{margin-top:var(--gap)}
+#dbgBody{gap:0!important}
+#bpList input:not([type=checkbox]){padding:3px 6px;min-width:0!important;flex-basis:50px!important}
+#bpList [data-k]{flex-wrap:nowrap!important;padding:5px 8px!important}
+#wL [data-i]{padding:5px 8px!important}
+
+/* a narrow panel shortens its title and keeps every button */
+.dh>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dh>.dbtn{flex:none}
+
+/* phone: plot properties go below the plot, so both stay usable */
+@media (max-width:600px){
+  html #nlPE{top:45%;width:auto;left:0;max-width:none;border-left:0;border-top:1px solid var(--line)}
+  #gfx .wb:has(#nlPE.on) canvas{width:100%;height:45%}
+}

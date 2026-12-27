@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NumLab Gamma</string>
+    <string name="saved">File saved</string>
+    <string name="not_saved">The file could not be saved</string>
+    <string name="no_files_app">No file app was found on this device</string>
+    <color name="bar">#E9EBEE</color>
+    <color name="icon">#0F766E</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#0F766E</item>
+        <item name="android:windowBackground">@color/bar</item>
+    </style>
+</resources>

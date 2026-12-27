@@ -1,0 +1,165 @@
+name: Build
+
+# Every push to main tests the app and builds and tests all packages. A version tag also makes the release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: The version is the same everywhere
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "$v" = "$(node -p "require('./desktop/package.json').version")"
+          case "$GITHUB_REF" in refs/tags/*) test "v$v" = "$GITHUB_REF_NAME";; esac
+      - run: npm test
+      - name: Pack the web version
+        run: cd dist && zip -qr ../NumLab-Gamma-web.zip . -x app.js.map -x numlab-gamma.html && cp numlab-gamma.html ../NumLab-Gamma-single-file.html
+      - uses: actions/upload-artifact@v7
+        with: { name: web, path: NumLab-Gamma-* }
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows }
+          - { os: ubuntu-latest, name: linux }
+          - { os: macos-latest, name: mac }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm run build
+      - run: npm ci --no-audit --no-fund
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - name: Install and test on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          Start-Process out/NumLab-Gamma-windows-setup.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter "NumLab Gamma.exe" | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $exe) { Write-Host "Not installed"; exit 1 }
+          Stop-Process -Name "NumLab Gamma" -Force -ErrorAction SilentlyContinue
+          $env:OUT = "$PWD/out"
+          node test.mjs $exe
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process out/NumLab-Gamma-windows-portable.exe -ArgumentList '--remote-debugging-port=9555'
+          foreach ($i in 1..60) { Start-Sleep 1; try { if ((Invoke-WebRequest http://127.0.0.1:9555/json -UseBasicParsing).Content -match 'numlab.localhost') { Write-Host 'ok   the portable version starts'; exit 0 } } catch {} }
+          Write-Host 'FAIL the portable version does not start'; exit 1
+      - name: Install and test on Linux
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y ./out/NumLab-Gamma-linux.deb xvfb
+          OUT=$PWD/out xvfb-run -a -s "-screen 0 1600x1000x24" node test.mjs "/opt/NumLab Gamma/numlab-gamma"
+          # the way people start it, with the sandbox on; the test above has to switch that off
+          chmod +x out/NumLab-Gamma-linux.AppImage
+          for start in numlab-gamma "out/NumLab-Gamma-linux.AppImage --appimage-extract-and-run"; do
+            xvfb-run -a $start --user-data-dir="$(mktemp -d)" --remote-debugging-port=9444 > start.txt 2>&1 &
+            for i in $(seq 40); do sleep 1; curl -s http://127.0.0.1:9444/json | grep -q numlab.localhost && break; done
+            curl -s http://127.0.0.1:9444/json | grep -q numlab.localhost && echo "ok   starts normally: $start" || { echo "FAIL does not start: $start"; tail -5 start.txt; exit 1; }
+            pkill -f remote-debugging-port=9444; sleep 2
+          done
+      - name: Open the disk images and test on a Mac
+        if: runner.os == 'macOS'
+        working-directory: desktop
+        run: |
+          for a in arm64 x64; do
+            hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/$a" "out/NumLab-Gamma-mac-$a.dmg"
+            mkdir "$RUNNER_TEMP/app-$a"; cp -R "$RUNNER_TEMP/$a/NumLab Gamma.app" "$RUNNER_TEMP/app-$a/"; hdiutil detach -quiet "$RUNNER_TEMP/$a"
+            codesign --verify --deep --strict "$RUNNER_TEMP/app-$a/NumLab Gamma.app"
+            lipo -archs "$RUNNER_TEMP/app-$a/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"
+          done
+          OUT=$PWD/out node test.mjs "$RUNNER_TEMP/app-arm64/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"
+          if arch -x86_64 /usr/bin/true; then node test.mjs "$RUNNER_TEMP/app-x64/NumLab Gamma.app/Contents/MacOS/NumLab Gamma"; else echo "No Rosetta here: the Intel version was not started"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            desktop/out/NumLab-Gamma-*
+            desktop/out/desktop.png
+            !desktop/out/*.blockmap
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.9.4 }
+      - run: npm run build && mkdir -p out && gradle --no-daemon -p android assembleDebug assembleRelease lintRelease
+      - run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/NumLab-Gamma-android-unsigned.apk
+      - name: Let the emulator use the processor
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: adb install android/app/build/outputs/apk/debug/app-debug.apk && node android/test.mjs out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: android, path: out }
+      - name: Offer the unsigned app to the owner for signing
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd "$(mktemp -d)" && git init -q -b unsigned-apk && cp "$GITHUB_WORKSPACE/out/NumLab-Gamma-android-unsigned.apk" .
+          git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Unsigned Android app of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" unsigned-apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh run download "$GITHUB_RUN_ID" -D got && mkdir out
+          cp got/{web,windows,linux,mac}/NumLab-Gamma-* out/
+          # The signing key never leaves the owner's computer. The signed app waits on the signed-apk branch and must be exactly what was built here.
+          git fetch -q origin signed-apk && git show FETCH_HEAD:NumLab-Gamma-android.apk > out/NumLab-Gamma-android.apk
+          python3 - got/android/NumLab-Gamma-android-unsigned.apk out/NumLab-Gamma-android.apk <<'PY'
+          import sys, zipfile
+          a, b = ({i.filename: i.CRC for i in zipfile.ZipFile(f).infolist()} for f in sys.argv[1:])
+          sys.exit(0 if a == b else "The signed app differs from this build: %s" % sorted(set(a.items()) ^ set(b.items()))[:9])
+          PY
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose --print-certs out/NumLab-Gamma-android.apk
+          ls -l out && (cd out && sha256sum * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" out/* --title "NumLab Gamma ${GITHUB_REF_NAME#v}" --notes-file docs/RELEASE-NOTES.md

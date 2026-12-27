@@ -1,0 +1,32 @@
+/* ---- Step 34 ---- */
+const HELP34=String.raw`cat:Extras: math (v0.0.1)
+logspace|logspace(a, b, n)|n logarithmically spaced points from 10^a to 10^b.|logspace(0, 3, 4)
+gsort|gsort(x, 'g', dir)|Sort in decreasing (dir = 'd', default) or increasing (dir = 'i') order; [s,k]=gsort(x) also returns indices.|[s,k] = gsort([3 1 2], 'g', 'i')
+int|int(x)|Truncate toward zero.|int([-2.7 2.7])
+nextpow2|nextpow2(x)|Smallest p with 2^p >= abs(x).|nextpow2(100)
+sec/csc/cot|sec(x)|Secant, cosecant and cotangent.|sec(0)
+cummax/cummin|cummax(x)|Running maximum / minimum.|cummax([1 3 2 5 4])
+bitand/bitor/bitxor|bitand(a, b)|Bitwise operations on integers.|bitand(12, 10)
+spline|spline(x, y, xq)|Natural cubic spline interpolation evaluated at xq.|spline(0:4, [0 1 0 1 0], 0.5:1:3.5)
+cumtrapz|cumtrapz(x, y)|Cumulative trapezoidal integral.|cumtrapz(0:0.5:2, (0:0.5:2).^2)
+gradient|gradient(y, h)|Numerical derivative with spacing h.|gradient([1 4 9 16 25], 1)
+simpson|simpson(f, a, b, n)|Composite Simpson's rule integral of handle f.|simpson(@(x) x.^2, 0, 3)
+cat:Extras: graphics
+stairs/step|stairs(x, y)|Staircase plot.|clf(); stairs(1:5, [2 4 3 5 1])
+errorbar|errorbar(x, y, e)|Points with symmetric error bars.|clf(); errorbar(1:4, [2 3 5 4], 0.5)
+polarplot/polar|polarplot(theta, rho)|Plot in polar coordinates.|clf(); t = linspace(0, 2*%pi, 200); polarplot(t, 1 + cos(t))
+xtitle|xtitle(title, xlabel, ylabel)|Set title and axis labels at once.|clf(); plot(1:5); xtitle('Demo', 'x', 'y')
+xs2png|xs2png()|Export the current figure as a PNG file.|plot(1:3); xs2png()
+contour/contourf|contour(X, Y, Z, levels)|Level curves of Z.|clf(); [X,Y] = meshgrid(-2:0.1:2); contour(X, Y, X.^2 + Y.^2, 6)
+mesh/surf/plot3d|mesh(X, Y, Z)|Wireframe surface in a fixed 3D view.|clf(); [X,Y] = meshgrid(-2:0.2:2); mesh(X, Y, X.^2 - Y.^2)
+cat:Extras: system and evaluation
+execstr|execstr(s)|Execute the statements in string s.|execstr('q = 6*7'); disp(q)
+evstr/eval|evstr(s)|Evaluate the expression in string s.|evstr('2^10')
+deff|deff('y=f(x)', 'y=x^2+1')|Define a function from strings.|deff('y=sq(x)', 'y=x^2'); sq(7)
+getdate|getdate()|[year month week dayofyear weekday day hour min sec ms].|getdate()
+clock/date/datestr/now|clock()|Current time as [y m d h mi s], or as text/serial number.|datestr()
+timer/cputime|timer()|Seconds from a monotonic clock.|timer()
+sleep|sleep(ms)|Pause (at most 2000 ms).|sleep(100)
+getos/getversion|getversion()|Operating system and NumLab Gamma version.|getversion()
+`;
+(()=>{let cat='';HELP34.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith('cat:')){cat=l.slice(4);DOC_CATS.push(cat);return;}const p=l.split('|');if(p.length<3)return;p[0].split('/').forEach(n=>{DOC[n.trim()]={name:n.trim(),cat:cat,sig:p[1].trim(),desc:p[2].trim(),ex:(p[3]||'').trim()};});});})();
